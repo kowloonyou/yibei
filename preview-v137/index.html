@@ -2052,7 +2052,7 @@ async function Cn137CommitImport(photos, writeNotebook, legacy=null) {
 }
 
 const Cn137Copy = {
-  equipment:["器材","器材","Setup"], equipmentPrefix:["器材：","器材：","Setup: "],
+  equipmentPrefix:["器材：","器材：","Setup: "],
   drink:["喝法","喝法","Serving"], defaultSetup:["默认器材","預設器材","Default setup"],
   machine:["意式机","意式機","Espresso machine"], name:["名称","名稱","Name"],
   grinderId:["磨豆机","磨豆機","Grinder"], grinder:["磨豆机","磨豆機","Grinder"],
@@ -2064,15 +2064,15 @@ const Cn137Copy = {
   style:["风格","風格","Style"], traditional:["传统","傳統","Traditional"], turbo:["Turbo","Turbo","Turbo"],
   singleDose:["单剂量磨豆机","單劑量磨豆機","Single-dose grinder"], canTemp:["可调水温","可調水溫","Temperature control"],
   remaining:["本次已用 {used} g · 豆子剩 {left} g","本次已用 {used} g · 豆子剩 {left} g","Used {used} g · {left} g of beans left"],
-  roastRatio:["按{roast}起点 1:{ratio}","按{roast}起點 1:{ratio}","{roast} starting ratio 1:{ratio}"],
-  milkRatio:["加奶建议 1:{ratio}","加奶建議 1:{ratio}","Suggested with milk 1:{ratio}"],
-  straightRatio:["纯饮建议 1:{ratio}","純飲建議 1:{ratio}","Suggested straight 1:{ratio}"],
+  roastRatio:["按{roast}起点 粉液比 1:{ratio}","按{roast}起點 粉液比 1:{ratio}","{roast} starting dose-to-yield ratio 1:{ratio}"],
+  milkRatio:["加奶建议 粉液比 1:{ratio}","加奶建議 粉液比 1:{ratio}","Suggested dose-to-yield ratio with milk 1:{ratio}"],
+  straightRatio:["纯饮建议 粉液比 1:{ratio}","純飲建議 粉液比 1:{ratio}","Suggested dose-to-yield ratio for straight espresso 1:{ratio}"],
   mediumRoast:["中烘","中烘","Medium roast"],
   liquidRatio:["粉液比","粉液比","Dose-to-yield ratio"],
   shotGrind:["刻度 {grind}","刻度 {grind}","Grind {grind}"],
   builtInGrinder:["内置磨豆机","內置磨豆機","Built-in grinder"],
   lockFirstShot:["先记录一针","先記錄一針","Record a shot first"],
-  targetMeta:["比例 1:{ratio} · 参考时间 {min}–{max} s · {temp} °C","比例 1:{ratio} · 參考時間 {min}–{max} s · {temp} °C","Ratio 1:{ratio} · Reference time {min}–{max} s · {temp} °C"],
+  targetMeta:["粉液比 1:{ratio} · 参考时间 {min}–{max} s · {temp} °C","粉液比 1:{ratio} · 參考時間 {min}–{max} s · {temp} °C","Dose-to-yield ratio 1:{ratio} · Reference time {min}–{max} s · {temp} °C"],
   straight:["纯饮","純飲","Straight"], milk:["加奶","加奶","Milk"],
   graph:["对比图","對比圖","Shot chart"], targets:["目标","目標","Targets"], min:["最短时间（秒）","最短時間（秒）","Min. time (s)"],
   max:["最长时间（秒）","最長時間（秒）","Max. time (s)"],
@@ -2143,7 +2143,7 @@ function Cn137ActiveSetup(data,brewer) {
   return available.find(row=>row.id===selected && (matches(row) || !Cn137Gear(row.machine,data.brewers))) ??
     available.find(matches);
 }
-function Cn137Setups({open,onClose,onSwitch,setup,brewer}) {
+function Cn137Setups({open,onClose,onSwitch,setup,brewer,equipmentTitle}) {
   const {data,t,lang,refresh}=oe();
   const tr=(key)=>Cn137Text(lang,key);
   const [edit,setEdit]=D(null);
@@ -2193,7 +2193,7 @@ function Cn137Setups({open,onClose,onSwitch,setup,brewer}) {
       setEdit(row);
     }})
   ]},row?.id??"default");
-  return s(hn,{open,onClose:close,title:tr("equipment"),sheetClass:"cn-dial-sheet137",
+  return s(hn,{open,onClose:close,title:equipmentTitle,sheetClass:"cn-dial-sheet137",
     actions:edit?null:s(Cn137Btn,{label:t("add"),primary:true,onClick:()=>start()}),children:g("div",{className:"cn-setup137",children:edit?[
     g("div",{className:"cn-fields137",children:[
       field("name"),field("machine"),
@@ -2264,8 +2264,8 @@ function Cn137Chart({shots,session,tr}) {
   return g("section",{className:"cn-card cn-chart137",children:[
     s(Cn137Btn,{label:tr("graph")+(open?" ▾":" ▸"),"aria-expanded":open,onClick:()=>setChoice(!open)}),
     open?g("svg",{viewBox:"0 0 320 166",role:"img","aria-label":tr("graph"),children:[
-      s("path",{d:"M30 14V140H304",fill:"none",stroke:"currentColor"}),
-      s("text",{x:30,y:11,textAnchor:"middle",fill:"currentColor",children:"s"}),
+      s("path",{d:"M30 19V140H304",fill:"none",stroke:"currentColor"}),
+      s("text",{x:30,y:16.25,textAnchor:"middle",fill:"currentColor",children:"s"}),
       s("text",{x:315,y:155,textAnchor:"end",fill:"currentColor",children:"g"}),
       ...[.25,.5,.75,1].flatMap(fraction=>[
         s("text",{x:x(xMax*fraction),y:155,textAnchor:"middle",fill:"currentColor",children:Math.round(xMax*fraction)},"x"+fraction),
@@ -2312,6 +2312,7 @@ function Cn137Espresso({bean,brewer,grinder,onBack,fresh=false,initialRecipe}) {
   const machineName=setup?.machine?.trim() || session?.brewerName?.trim() || (brewer?tt(brewer,t):"");
   const equipmentName=setupName && !Cn137Copy.defaultSetup.some(name=>name.toLowerCase()===setupName.toLowerCase())
     ?setupName:machineName||tr("defaultSetup");
+  const equipmentTitle=tr("equipmentPrefix")+equipmentName;
   const settings=setup??Cn137SetupDefaults;
   const usedGrinder=data.grinders.find(row=>row.id===session?.grinderId);
   const shots=data.brews.filter(row=>row.dialInId===sessionId && sessionId!=null).sort((a,b)=>a.createdAt-b.createdAt||a.id-b.id);
@@ -2354,7 +2355,8 @@ function Cn137Espresso({bean,brewer,grinder,onBack,fresh=false,initialRecipe}) {
     Se(raw); ctx.refresh();
   }
   if (!session) return s("div",{className:"cn-espresso137","data-deed-clear137":Cn137HasDeedBadge()?1:undefined,children:s(Cn137Btn,{label:error?tr("operationError"):t("back"),onClick:onBack})});
-  const initial={dose:last?.dose??session.targetDose,yieldG:last?.yieldG??session.targetYield,
+  const dose=draft?.dose??session.targetDose;
+  const initial={dose,yieldG:Math.round(dose*session.targetRatio*10)/10,
     tempC:last?.tempC??session.tempC,durationSec:last?.durationSec??Math.round((session.timeMin+session.timeMax)/2),
     grind:last?.grind??(settings.scaleType==="rings"?"0+0":String(usedGrinder?.scaleMin??""))};
   if (advice?.field && advice.value!=null) initial[advice.field]=advice.value;
@@ -2404,8 +2406,8 @@ function Cn137Espresso({bean,brewer,grinder,onBack,fresh=false,initialRecipe}) {
     g("header",{className:"cn-espresso-head137",children:[
       s(Cn137Btn,{label:"‹ "+t("tabBrew"),onClick:onBack,"data-cn-back":1}),
       s("h1",{className:"cn-h2",children:"Dial in"}),
-      s(Cn137Btn,{label:tr("equipmentPrefix")+equipmentName+" ▾",title:tr("equipmentPrefix")+equipmentName,
-        "aria-label":tr("equipmentPrefix")+equipmentName,onClick:()=>setGear(true)})
+      s(Cn137Btn,{label:equipmentTitle+" ▾",title:equipmentTitle,
+        "aria-label":equipmentTitle,onClick:()=>setGear(true)})
     ]}),
     g("div",{className:"cn-espresso-cols137",children:[
       g("div",{className:"cn-espresso-scroll137",children:[
@@ -2414,7 +2416,6 @@ function Cn137Espresso({bean,brewer,grinder,onBack,fresh=false,initialRecipe}) {
             s("span",{className:"b",children:session.beanName}),
             s("span",{className:"r",children:li(roast,t)})
           ]}),
-          s("p",{className:"cn-dim",children:[machineName,usedGrinder?tt(usedGrinder,t):settings.grinder].filter(Boolean).join(" · ")}),
           s("p",{className:"cn-dim",children:tr("remaining",{used:Cn137Round(shots.reduce((sum,row)=>sum+row.dose,0)),left:liveBean?.remaining??"—"})}),
           g("button",{type:"button",className:"target",onClick:()=>setTargets(true),children:[
             s("span",{className:"k",children:tr("targets")}),
@@ -2480,7 +2481,7 @@ function Cn137Espresso({bean,brewer,grinder,onBack,fresh=false,initialRecipe}) {
         setPick(String(last.id));setLocking(true);
       }})
     ]}),
-    s(Cn137Setups,{open:gear,onClose:()=>setGear(false),onSwitch:(row)=>begin(row),setup,brewer}),
+    s(Cn137Setups,{open:gear,onClose:()=>setGear(false),onSwitch:(row)=>begin(row),setup,brewer,equipmentTitle}),
     targets?s(Cn137TargetSheet,{session,tr,t,onClose:()=>setTargets(false),onSave:(fields)=>{
       changeSession(fields);setTargets(false);
     }}):null,
