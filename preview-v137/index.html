@@ -2404,7 +2404,8 @@ function Cn137Espresso({bean,brewer,grinder,onBack,fresh=false,initialRecipe}) {
     g("header",{className:"cn-espresso-head137",children:[
       s(Cn137Btn,{label:"‹ "+t("tabBrew"),onClick:onBack,"data-cn-back":1}),
       s("h1",{className:"cn-h2",children:"Dial in"}),
-      s(Cn137Btn,{label:tr("equipmentPrefix")+equipmentName+" ▾",title:tr("equipmentPrefix")+equipmentName,onClick:()=>setGear(true)})
+      s(Cn137Btn,{label:tr("equipmentPrefix")+equipmentName+" ▾",title:tr("equipmentPrefix")+equipmentName,
+        "aria-label":tr("equipmentPrefix")+equipmentName,onClick:()=>setGear(true)})
     ]}),
     g("div",{className:"cn-espresso-cols137",children:[
       g("div",{className:"cn-espresso-scroll137",children:[
@@ -5101,7 +5102,7 @@ body, #root, [data-generated-space-root], [data-hatch-space-root] {background:va
   position:fixed !important;top:auto !important;bottom:var(--cn-tabbar-lift) !important;
   left:var(--cn-dock-left134) !important;right:auto !important;transform:none !important;
   width:var(--cn-dock-width134);height:var(--cn-nav-h);box-sizing:border-box;padding:0 !important;
-  border-radius:28px;border:1px solid var(--bd);background:var(--card) !important;
+  border-radius:28px;border:1px solid var(--bd);background:var(--bg) !important;
   backdrop-filter:none !important;-webkit-backdrop-filter:none !important;
 }
 .cn-root > .cn-nav-base137[aria-hidden="true"] {
@@ -5112,7 +5113,7 @@ body, #root, [data-generated-space-root], [data-hatch-space-root] {background:va
 .cn-root:has([data-cn-unsaved134], [data-cn-recording], .cn-espresso137, .cn-timer-active134) .cn-nav-base137 {display:none}
 .cn-root .cn-tabbar-inner {
   display:grid !important;grid-template-columns:repeat(4,minmax(0,1fr)) !important;
-  height:100% !important;gap:0 !important;border-radius:inherit;background:var(--card) !important;
+  height:100% !important;gap:0 !important;border-radius:inherit;background:var(--bg) !important;
 }
 .cn-root .cn-tab {min-height:44px;width:100%}
 .cn-root .cn-home134:has(.cn-plan-actions) {padding-bottom:0 !important}
@@ -5162,7 +5163,7 @@ body, #root, [data-generated-space-root], [data-hatch-space-root] {background:va
   padding:0 max(16px,var(--sa-right)) 12px max(16px,var(--sa-left)) !important;
 }
 .cn-root .cn-timer-view.cn-timer-active134 > .cn-timer-actions {
-  position:static;background:var(--bg);border-top:1px solid var(--bd);
+  position:static;background:var(--bg);border-top:1px solid color-mix(in srgb,var(--bd) 60%,var(--bg));
   padding:8px max(16px,var(--sa-right)) var(--timer-pad137) max(16px,var(--sa-left)) !important;
 }
 .cn-root .cn-timer-active134 .cn-timer-actions > div {max-width:600px;margin-inline:auto}
@@ -5240,6 +5241,15 @@ body, #root, [data-generated-space-root], [data-hatch-space-root] {background:va
 }
 .cn-espresso-head137 > .cn-btn:first-child {justify-self:start}
 .cn-espresso-head137 > .cn-btn:last-child {justify-self:end}
+@media (max-width:430px) {
+  .cn-espresso-head137 {grid-template-columns:minmax(0,1fr);grid-template-rows:44px auto;row-gap:6px}
+  .cn-espresso-head137 > h1 {
+    position:absolute;left:50%;top:calc(var(--sa-top) + 28px);transform:translate(-50%,-50%);
+  }
+  .cn-root .cn-espresso-head137 > .cn-btn:last-child {
+    grid-row:2;justify-self:stretch;border-radius:999px;font-size:13px;
+  }
+}
 .cn-espresso-cols137 {
   min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;
   padding:0 max(12px,var(--sa-right)) 0 max(12px,var(--sa-left));
@@ -5248,7 +5258,7 @@ body, #root, [data-generated-space-root], [data-hatch-space-root] {background:va
 .cn-espresso-cols137 > .cn-espresso-scroll137 {flex:none}
 .cn-espresso-scroll137 .cn-card {min-width:0;overflow-wrap:anywhere}
 .cn-espresso-actions137 {
-  border-top:1px solid var(--bd);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  border-top:1px solid color-mix(in srgb,var(--bd) 60%,var(--bg));display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
   padding-top:6px;padding-bottom:max(12px,var(--sa-bottom));
 }
 .cn-espresso137[data-deed-clear137] .cn-espresso-actions137 {
