@@ -1128,7 +1128,13 @@ Fields:
 
 Return ONLY a JSON object (no markdown) with the fields below. If Temperature is a single fixed value, use it for the bloom and every pulse temperature. If a section is not visible in the screenshots, use null for its fields — do not invent values.
 
-${Fy}`,a=await zr(e,n,t);return Zy(a,Xo)}function rl(e){switch(e){case"nokey":return"errNoKey";case"network":return"errNetwork";case"quota":return"errQuota";case"model":return"errModel";default:return"errBadResponse"}}function ai(e,t){if(!t)return null;return e[t]??null}function tt(e,t){let n=ai(py,e.nameKey);return n?t(n):e.name}function Gr(e,t){let n=ai($d,e.nameKey);return n?t(n):e.name}function Wo(e,t){let n=ai($d,e);return n?t(n):e}function ii(e,t){if(e.processKey==="other"&&e.processCustom)return e.processCustom;let n=ai(xr,e.processKey);if(n)return t(n);return e.processCustom||""}function li(e,t){let n=ai(Tr,e);return n?t(n):e??""}function Kr(e,t){let n=ai(Ar,e);return n?t(n):e}function cf(e,t){let n=ai(Cr,e);return n?t(n):e}function sl(e){return e.brand?`${e.brand} ${e.name}`:e.name}function Ta(e){if(!e)return e;let t=e.replace(/[^A-Za-zÀ-ÖØ-öø-ÿĀ-ſ]/g,"");if(!t||t!==t.toUpperCase()||t===t.toLowerCase())return e;return e.toLowerCase().replace(/(^|[\s\-·•/([（])(\p{L})/gu,(n,a,i)=>a+i.toUpperCase())}function ri(e){try{if(!e)return undefined;const list=Array.isArray(e.photos)?e.photos:[];if(e.coverMode==="cutout"&&e.cover){const c=Cn136SafeUrl(e.cover.url);if(c)return c}return Cn136FirstUrl(...list.map(p=>p&&p.url))||undefined}catch{return undefined}}function tb({plan:e,method:t,soundOn:n,onCancel:a,onFinish:i,snapshot,restored,preview=false}){let {t:l,lang:r}=oe();
+${Fy}`,a=await zr(e,n,t);return Zy(a,Xo)}function rl(e){switch(e){case"nokey":return"errNoKey";case"network":return"errNetwork";case"quota":return"errQuota";case"model":return"errModel";default:return"errBadResponse"}}function ai(e,t){if(!t)return null;return e[t]??null}function tt(e,t){let n=ai(py,e.nameKey);return n?t(n):e.name}function Gr(e,t){let n=ai($d,e.nameKey);return n?t(n):e.name}function Wo(e,t){let n=ai($d,e);return n?t(n):e}function ii(e,t){if(e.processKey==="other"&&e.processCustom)return e.processCustom;let n=ai(xr,e.processKey);if(n)return t(n);return e.processCustom||""}function li(e,t){let n=ai(Tr,e);return n?t(n):e??""}function Kr(e,t){let n=ai(Ar,e);return n?t(n):e}function cf(e,t){let n=ai(Cr,e);return n?t(n):e}function sl(e){
+  const name=e.name.trim(), brand=e.brand?.trim();
+  if (!brand) return name;
+  const lowerName=name.toLowerCase(), lowerBrand=brand.toLowerCase();
+  const firstWord=value=>value.split(/\s+/,1)[0];
+  return lowerName.startsWith(lowerBrand)||firstWord(lowerName)===firstWord(lowerBrand)?name:`${brand} ${name}`;
+}function Ta(e){if(!e)return e;let t=e.replace(/[^A-Za-zÀ-ÖØ-öø-ÿĀ-ſ]/g,"");if(!t||t!==t.toUpperCase()||t===t.toLowerCase())return e;return e.toLowerCase().replace(/(^|[\s\-·•/([（])(\p{L})/gu,(n,a,i)=>a+i.toUpperCase())}function ri(e){try{if(!e)return undefined;const list=Array.isArray(e.photos)?e.photos:[];if(e.coverMode==="cutout"&&e.cover){const c=Cn136SafeUrl(e.cover.url);if(c)return c}return Cn136FirstUrl(...list.map(p=>p&&p.url))||undefined}catch{return undefined}}function tb({plan:e,method:t,soundOn:n,onCancel:a,onFinish:i,snapshot,restored,preview=false}){let {t:l,lang:r}=oe();
 const initial134=ke(restored||null);
 const clock134=ke(initial134.current);
 const audible134=ke(false);
@@ -1817,6 +1823,17 @@ function Cn137Serving(session, drink, roast=session.roastSnapshot) {
   return {drink,targetRatio,targetYield};
 }
 function Cn137Round(number) { return Math.round(number*100)/100; }
+function Cn137StoredBeanName(name, bean) {
+  const brand=bean?.brand?.trim();
+  if (!brand || !name) return name;
+  const saved=name.trim();
+  if (saved===sl(bean)) return name;
+  if (saved.slice(0,brand.length).toLowerCase()!==brand.toLowerCase() ||
+      !/^\s/.test(saved.slice(brand.length))) return name;
+  const rest=saved.slice(brand.length).trimStart();
+  // Older versions always prefixed the brand, even when the name already included it.
+  return rest && sl({brand,name:rest})===rest?rest:name;
+}
 function Cn137Normalize(data) {
   data.setups=(data.setups??[]).map(setup=>({...Cn137SetupDefaults,...setup}));
   data.seq.setup=Math.max(0,data.seq.setup??0,...data.setups.map(setup=>Number(setup.id)||0));
@@ -1831,7 +1848,8 @@ function Cn137Normalize(data) {
     const related=recipes.find(r=>r.id===session.recipeId) ??
       recipes.find(r=>r.dialInId===session.id || (r.lockedShotId!=null && shots.some(b=>b.id===r.lockedShotId))) ??
       (wasDone?recipes.find(exactShot):null);
-    const roast=data.beans.find(b=>b.id===session.beanId)?.roastLevel??session.roastSnapshot??null;
+    const bean=data.beans.find(b=>b.id===session.beanId);
+    const roast=bean?.roastLevel??session.roastSnapshot??null;
     const brewer=data.brewers.find(b=>b.id===session.brewerId);
     const kind=session.kind??((brewer?.method==="espresso" || shots.some(b=>b.method==="espresso"))?"espresso":"pour");
     const status=session.status??(wasDone?(related?"locked":"abandoned"):"active");
@@ -1847,7 +1865,7 @@ function Cn137Normalize(data) {
     const usesDefault=kind==="espresso"&&status==="active"&&!ratioManual;
     const targets=usesDefault?{targetRatio:base.targetRatio,targetYield:base.targetYield}:{};
     return {...base,roastSnapshot:roast,setupId:null,lockedShotId:related?.lockedShotId??(related?exactShot(related)?.id:null)??null,
-      recipeId:related?.id??null,...fields,...targets,drink,ratioManual,
+      recipeId:related?.id??null,...fields,...targets,drink,ratioManual,beanName:Cn137StoredBeanName(session.beanName,bean),
       tipStirDismissed:session.tipStirDismissed??(tipDismissed===true),kind,status,done:status==="active"?0:1};
   });
   for (const brew of data.brews??[]) {
@@ -2091,8 +2109,8 @@ function Cn137Text(lang,key,values={}) {
   }
   return Cn137Copy[key][lang==="en"?2:lang==="zh-Hant"?1:0].replace(/\{(\w+)\}/g,(_,name)=>values[name]??"");
 }
-function Cn137Btn({label,onClick,primary=false,disabled=false,...props}) {
-  return s("button",{type:"button",className:"cn-btn "+(primary?"cn-btn-primary":"cn-btn-ghost"),
+function Cn137Btn({label,onClick,primary=false,outline=false,disabled=false,...props}) {
+  return s("button",{type:"button",className:"cn-btn "+(primary?"cn-btn-primary":outline?"cn-btn-outline":"cn-btn-ghost"),
     onClick,disabled,...props,children:label});
 }
 function Cn137Segment({label,group,options,value,onChange}) {
@@ -2203,6 +2221,31 @@ function Cn137Setups({open,onClose,onSwitch,setup,brewer}) {
     ...data.setups.filter(row=>!row.archived).map(setupChoice)
   ]})});
 }
+function Cn137ChartLabels(points) {
+  const groups=[];
+  points.forEach(({x,y},index)=>{
+    const group=groups.find(point=>Math.hypot(x-point.x,y-point.y)<=6);
+    if (group) group.numbers.push(index+1);
+    else groups.push({x,y,numbers:[index+1]});
+  });
+  const placed=[];
+  for (const {x,y,numbers} of groups) {
+    const label=numbers.join(","), width=Math.min(304,label.length*7);
+    const right=x+10, left=x-10-width, center=x-width/2;
+    const candidates=[[right,y-6],[right,y+15],[left,y-6],[left,y+15],[center,y-12],[center,y+20]];
+    const available=([px,py])=>px>=8 && px+width<=312 && py>=17 && py<=135 &&
+      placed.every(p=>px+width+3<=p.x || p.x+p.width+3<=px || Math.abs(py-p.y)>=13);
+    // Try nearby positions first, then scan the plot for a free label position.
+    let position=candidates.find(available);
+    for (let row=17; !position && row<=135; row+=13) {
+      for (let col=8; !position && col+width<=312; col+=7) {
+        if (available([col,row])) position=[col,row];
+      }
+    }
+    if (position) placed.push({x:position[0],y:position[1],width,label});
+  }
+  return placed;
+}
 function Cn137Chart({shots,session,tr}) {
   const [choice,setChoice]=D(null);
   const [wide,setWide]=D(()=>matchMedia("(min-width: 600px), (orientation: landscape)").matches);
@@ -2217,12 +2260,13 @@ function Cn137Chart({shots,session,tr}) {
   const yMax=Math.max(session.timeMax+5,...shots.map(shot=>shot.durationSec+2));
   const x=(value)=>30+value/xMax*265;
   const y=(value)=>140-value/yMax*120;
+  const points=shots.map(shot=>({x:x(shot.yieldG),y:y(shot.durationSec)}));
   return g("section",{className:"cn-card cn-chart137",children:[
     s(Cn137Btn,{label:tr("graph")+(open?" ▾":" ▸"),"aria-expanded":open,onClick:()=>setChoice(!open)}),
     open?g("svg",{viewBox:"0 0 320 166",role:"img","aria-label":tr("graph"),children:[
       s("path",{d:"M30 14V140H304",fill:"none",stroke:"currentColor"}),
-      s("text",{x:7,y:17,fill:"currentColor",children:"s"}),
-      s("text",{x:303,y:155,fill:"currentColor",children:"g"}),
+      s("text",{x:30,y:11,textAnchor:"middle",fill:"currentColor",children:"s"}),
+      s("text",{x:315,y:155,textAnchor:"end",fill:"currentColor",children:"g"}),
       ...[.25,.5,.75,1].flatMap(fraction=>[
         s("text",{x:x(xMax*fraction),y:155,textAnchor:"middle",fill:"currentColor",children:Math.round(xMax*fraction)},"x"+fraction),
         s("text",{x:26,y:y(yMax*fraction)+4,textAnchor:"end",fill:"currentColor",children:Math.round(yMax*fraction)},"y"+fraction)
@@ -2233,13 +2277,13 @@ function Cn137Chart({shots,session,tr}) {
         const color=taste.spurt||taste.taste==="sour"||taste.taste==="bitter"||Cn137IsGood(shot)?"var(--acc)":"var(--dim)";
         const sign=taste.taste==="sour"?-1:1;
         const triangle=!taste.spurt && ["sour","bitter"].includes(taste.taste);
-        return g("g",{transform:`translate(${x(shot.yieldG)},${y(shot.durationSec)})`,children:[
+        return g("g",{transform:`translate(${points[index].x},${points[index].y})`,children:[
           triangle?s("path",{d:`M0 ${sign*5}L-5 ${-sign*4}H5Z`,fill:color}):
             s("circle",{r:4.5,stroke:color,fill:Cn137IsGood(shot)?color:"none"}),
-          shot.id===session.lockedShotId?s("circle",{r:8,stroke:color,fill:"none"}):null,
-          s("text",{x:8,y:-6,fill:"currentColor",children:index+1})
+          shot.id===session.lockedShotId?s("circle",{r:8,stroke:color,fill:"none"}):null
         ]},shot.id);
-      })
+      }),
+      ...Cn137ChartLabels(points).map(({x,y,label})=>s("text",{x,y,className:"cn-chart-label137",fill:"currentColor",children:label},label))
     ]}):null
   ]});
 }
@@ -2264,6 +2308,10 @@ function Cn137Espresso({bean,brewer,grinder,onBack,fresh=false,initialRecipe}) {
   const busy=ke(false), started=ke(false);
   const session=data.dialIns.find(row=>row.id===sessionId);
   const setup=data.setups.find(row=>row.id===session?.setupId);
+  const setupName=setup?.name?.trim();
+  const machineName=setup?.machine?.trim() || session?.brewerName?.trim() || (brewer?tt(brewer,t):"");
+  const equipmentName=setupName && !Cn137Copy.defaultSetup.some(name=>name.toLowerCase()===setupName.toLowerCase())
+    ?setupName:machineName||tr("defaultSetup");
   const settings=setup??Cn137SetupDefaults;
   const usedGrinder=data.grinders.find(row=>row.id===session?.grinderId);
   const shots=data.brews.filter(row=>row.dialInId===sessionId && sessionId!=null).sort((a,b)=>a.createdAt-b.createdAt||a.id-b.id);
@@ -2356,7 +2404,7 @@ function Cn137Espresso({bean,brewer,grinder,onBack,fresh=false,initialRecipe}) {
     g("header",{className:"cn-espresso-head137",children:[
       s(Cn137Btn,{label:"‹ "+t("tabBrew"),onClick:onBack,"data-cn-back":1}),
       s("h1",{className:"cn-h2",children:"Dial in"}),
-      s(Cn137Btn,{label:tr("equipmentPrefix")+(setup?.name??tr("defaultSetup"))+" ▾",onClick:()=>setGear(true)})
+      s(Cn137Btn,{label:tr("equipmentPrefix")+equipmentName+" ▾",title:tr("equipmentPrefix")+equipmentName,onClick:()=>setGear(true)})
     ]}),
     g("div",{className:"cn-espresso-cols137",children:[
       g("div",{className:"cn-espresso-scroll137",children:[
@@ -2365,7 +2413,7 @@ function Cn137Espresso({bean,brewer,grinder,onBack,fresh=false,initialRecipe}) {
             s("span",{className:"b",children:session.beanName}),
             s("span",{className:"r",children:li(roast,t)})
           ]}),
-          s("p",{className:"cn-dim",children:[session.brewerName,usedGrinder?tt(usedGrinder,t):settings.grinder].filter(Boolean).join(" · ")}),
+          s("p",{className:"cn-dim",children:[machineName,usedGrinder?tt(usedGrinder,t):settings.grinder].filter(Boolean).join(" · ")}),
           s("p",{className:"cn-dim",children:tr("remaining",{used:Cn137Round(shots.reduce((sum,row)=>sum+row.dose,0)),left:liveBean?.remaining??"—"})}),
           g("button",{type:"button",className:"target",onClick:()=>setTargets(true),children:[
             s("span",{className:"k",children:tr("targets")}),
@@ -2426,7 +2474,7 @@ function Cn137Espresso({bean,brewer,grinder,onBack,fresh=false,initialRecipe}) {
     g("footer",{className:"cn-espresso-actions137",children:[
       s("small",{className:"cn-dim",children:tr(ready?"lockReady":"lockHint")}),
       s(Cn137Btn,{label:tr("record",{n:shots.length+1}),primary:!ready,disabled:!valid,onClick:addShot}),
-      s(Cn137Btn,{label:tr("lock"),primary:ready,onClick:()=>{
+      s(Cn137Btn,{label:tr("lock"),primary:ready,outline:true,onClick:()=>{
         if (!last) {window.CnToast?.(tr("lockFirstShot"),null,null,2200);return;}
         setPick(String(last.id));setLocking(true);
       }})
@@ -5046,7 +5094,7 @@ body, #root, [data-generated-space-root], [data-hatch-space-root] {background:va
 }
 .cn-root main {
   box-sizing:border-box;flex:none;height:calc(100dvh - var(--cn-bottom-inset137));
-  padding-bottom:8px !important;scroll-padding-bottom:8px;
+  padding-bottom:12px !important;scroll-padding-bottom:12px;
 }
 .cn-root main::after {height:var(--cn-pad-clearance134,0px) !important}
 .cn-root .cn-tabbar {
@@ -5069,6 +5117,7 @@ body, #root, [data-generated-space-root], [data-hatch-space-root] {background:va
 .cn-root .cn-tab {min-height:44px;width:100%}
 .cn-root .cn-home134:has(.cn-plan-actions) {padding-bottom:0 !important}
 .cn-root .cn-plan-actions {position:static;width:100% !important;margin-top:10px !important}
+.cn-root .cn-bean-name135 {white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
 .cn-root .cn-plan-actions::before,.cn-root .cn-plan-actions::after,
 .cn-root .cn-record-save134::before,.cn-root .cn-record-save134::after,.cn-root .cn-timer-actions::before {display:none}
 .cn-root:has([data-cn-unsaved134], [data-cn-recording], .cn-espresso137, .cn-timer-active134) .cn-tabbar {display:none !important}
@@ -5109,8 +5158,8 @@ body, #root, [data-generated-space-root], [data-hatch-space-root] {background:va
   display:grid;padding:var(--sa-top) max(16px,var(--sa-right)) 0 max(16px,var(--sa-left));
 }
 .cn-root .cn-timer-active134 > .cn-timer-layout {
-  display:flex !important;width:100%;overflow:auto;overscroll-behavior:contain;
-  padding:0 max(16px,var(--sa-right)) 10px max(16px,var(--sa-left)) !important;
+  display:flex !important;box-sizing:border-box;min-height:0;width:100%;overflow:auto;overscroll-behavior:contain;
+  padding:0 max(16px,var(--sa-right)) 12px max(16px,var(--sa-left)) !important;
 }
 .cn-root .cn-timer-view.cn-timer-active134 > .cn-timer-actions {
   position:static;background:var(--bg);border-top:1px solid var(--bd);
@@ -5180,13 +5229,23 @@ body, #root, [data-generated-space-root], [data-hatch-space-root] {background:va
   padding:calc(6px + var(--sa-top)) max(12px,var(--sa-right)) 6px max(12px,var(--sa-left));
 }
 .cn-root .cn-espresso137 .cn-btn {min-height:44px;padding:6px 10px;white-space:normal;min-width:0}
-.cn-espresso-head137 {position:relative;z-index:1}
-.cn-espresso-head137 > .cn-btn:last-child {max-width:45%;overflow-wrap:anywhere}
+.cn-espresso-head137 {
+  position:relative;z-index:1;display:grid;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  padding-inline:max(12px,var(--sa-left),var(--sa-right));
+}
+.cn-espresso-head137 > h1 {margin:0;text-align:center;white-space:nowrap}
+.cn-root .cn-espresso-head137 > .cn-btn {
+  display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.cn-espresso-head137 > .cn-btn:first-child {justify-self:start}
+.cn-espresso-head137 > .cn-btn:last-child {justify-self:end}
 .cn-espresso-cols137 {
-  min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;gap:10px;
+  min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;
   padding:0 max(12px,var(--sa-right)) 0 max(12px,var(--sa-left));
 }
-.cn-espresso-scroll137 {display:grid;align-content:start;gap:10px;min-width:0;padding-bottom:10px}
+.cn-espresso-scroll137 {display:grid;align-content:start;gap:10px;min-width:0;min-height:0;padding-bottom:12px}
+.cn-espresso-cols137 > .cn-espresso-scroll137 {flex:none}
 .cn-espresso-scroll137 .cn-card {min-width:0;overflow-wrap:anywhere}
 .cn-espresso-actions137 {
   border-top:1px solid var(--bd);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
@@ -5197,6 +5256,7 @@ body, #root, [data-generated-space-root], [data-hatch-space-root] {background:va
 }
 .cn-espresso-actions137 small {grid-column:1/-1}
 .cn-root .cn-espresso-actions137 .cn-btn {height:auto;align-self:stretch}
+.cn-root .cn-espresso-actions137 .cn-btn-outline {color:var(--text);background:transparent;box-shadow:inset 0 0 0 1.5px var(--border)}
 .cn-root .cn-gear-name137 {display:block;white-space:normal;overflow-wrap:anywhere}
 .cn-locked-summary137 {display:grid;gap:3px;margin:0;font-size:13px;overflow-wrap:anywhere}
 .cn-locked-summary137 strong {font-size:15px;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -5209,11 +5269,12 @@ body, #root, [data-generated-space-root], [data-hatch-space-root] {background:va
 .cn-shot-changed137 {color:var(--acc)}
 .cn-shot-tags137 {font-size:13px;color:var(--dim);margin-top:4px}
 .cn-chart137 svg {width:100%;display:block;font-size:11px;color:var(--dim)}
+.cn-chart-label137 {font-family:monospace}
 .cn-setup137,.cn-locked137 {display:grid;gap:8px}
 .cn-sheet-actions137 {display:flex;gap:8px}
 .cn-sheet-actions137 .cn-btn {flex:1;min-width:0}
 @media (min-width:600px), (orientation:landscape) {
-  .cn-espresso-cols137 {grid-template-columns:repeat(2,minmax(0,1fr));overflow:hidden}
+  .cn-espresso-cols137 {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr);overflow:hidden}
   .cn-espresso-scroll137 {overflow:auto;overscroll-behavior:contain}
   .cn-espresso-actions137 {grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr))}
   .cn-espresso-actions137 small {grid-column:auto}
@@ -5241,7 +5302,7 @@ body, #root, [data-generated-space-root], [data-hatch-space-root] {background:va
   display:flex;flex-direction:column;overflow:hidden;padding-bottom:0 !important;
 }
 .cn-sheet-with-actions137 > :not(.cn-sheet-scroll137) {flex:none}
-.cn-sheet-scroll137 {overflow:auto;min-height:0;overscroll-behavior:contain}
+.cn-sheet-scroll137 {overflow:auto;min-height:0;overscroll-behavior:contain;padding-bottom:12px}
 .cn-sheet-footer137 {
   background:var(--sheet);padding:8px 0 var(--cn-sheet-pad-b);border-top:1px solid var(--bd);
 }
@@ -5322,9 +5383,9 @@ body, #root, [data-generated-space-root], [data-hatch-space-root] {background:va
 .cn-espresso137 .toggles button.on{background:var(--rating-orange137);color:#1A1A1A;font-weight:600}
 
 /* ===== 2) 会话起点「喝法」分段控件 ===== */
-.cn-espresso137 .bean{display:flex;justify-content:space-between;align-items:baseline}
-.cn-espresso137 .bean .b{font-size:17px;font-weight:600}
-.cn-espresso137 .bean .r{font-size:13px;color:var(--dim)}
+.cn-espresso137 .bean{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.cn-espresso137 .bean .b{font-size:17px;font-weight:600;min-width:0}
+.cn-espresso137 .bean .r{font-size:13px;color:var(--dim);white-space:nowrap;flex:none}
 .cn-espresso137 .target{margin-top:12px;display:flex;align-items:baseline;gap:10px}
 .cn-espresso137 .target .k{font-size:14px;color:var(--dim)}
 .cn-espresso137 .target .v{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}
